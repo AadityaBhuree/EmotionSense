@@ -1,3 +1,14 @@
+---
+title: EmotionSense Multimodal Affective Telemetry
+emoji: 🎭
+colorFrom: indigo
+colorTo: purple
+sdk: docker
+app_port: 8501
+pinned: false
+license: mit
+---
+
 # 🎭🧠 EmotionSense
 
 <div align="center">
