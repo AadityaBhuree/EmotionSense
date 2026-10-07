@@ -208,5 +208,5 @@ async def websocket_speech_stream(websocket: WebSocket):
 
 
 if __name__ == "__main__":
-    import uvicorn
+    import uvicorn  # pyright: ignore[reportMissingImports] # type: ignore
     uvicorn.run("server:app", host="0.0.0.0", port=8000, reload=True)
