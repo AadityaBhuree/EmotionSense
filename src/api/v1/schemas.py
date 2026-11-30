@@ -200,3 +200,6 @@ class HealthResponse(BaseModel):
     version: str
     active_mode: str
     timestamp: float
+    uptime_seconds: Optional[float] = None
+    modalities: Optional[Dict[str, bool]] = None
+    telemetry: Optional[Dict[str, float]] = None

@@ -55,6 +55,10 @@ def test_health_check_exempt_from_auth():
     data = response.json()
     assert data["status"] == "healthy"
     assert data["version"] == "2.0.0"
+    assert "uptime_seconds" in data
+    assert "modalities" in data
+    assert data["modalities"]["text"] is True
+    assert "telemetry" in data
 
 
 def test_cors_headers_allowed_origin():

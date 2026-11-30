@@ -7,7 +7,19 @@ semicircular autonomic stress gauges, and sympathetic/parasympathetic tone balan
 from typing import List, Optional
 import numpy as np
 import plotly.graph_objects as go
-from scipy.signal import find_peaks
+
+try:
+    from scipy.signal import find_peaks
+except (ImportError, Exception):
+    def find_peaks(x, distance=1, prominence=None):
+        arr = np.asarray(x)
+        peaks = []
+        for i in range(1, len(arr) - 1):
+            if arr[i] > arr[i - 1] and arr[i] > arr[i + 1]:
+                if prominence is None or (arr[i] - min(arr[max(0, i - distance):min(len(arr), i + distance + 1)])) >= prominence:
+                    if not peaks or (i - peaks[-1]) >= distance:
+                        peaks.append(i)
+        return np.array(peaks, dtype=int), {}
 
 from src.core.biometric_models import (
     PulseMeasurement,

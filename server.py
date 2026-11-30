@@ -123,15 +123,31 @@ app.add_middleware(
 app.include_router(api_v1_router)
 
 
+SERVER_START_TIME = time.time()
+
 # 4. System Endpoints
 @app.get("/health", response_model=HealthResponse, tags=["System"])
 async def health_check():
-    """Health check endpoint returning engine status."""
+    """Health check endpoint returning engine status, uptime, and active modalities."""
+    now = time.time()
     return HealthResponse(
         status="healthy",
         version="2.0.0",
-        active_mode=classifier.mode,
-        timestamp=time.time(),
+        active_mode=classifier.mode if classifier else "offline",
+        timestamp=now,
+        uptime_seconds=round(now - SERVER_START_TIME, 2),
+        modalities={
+            "vision": True,
+            "audio": speech_transcriber is not None,
+            "text": classifier is not None,
+            "biometrics": biometric_engine is not None,
+            "somatosensory": somatosensory_engine is not None,
+            "forecasting": forecasting_engine is not None,
+            "clinical_agent": clinical_agent is not None,
+        },
+        telemetry={
+            "pid": float(os.getpid()),
+        },
     )
 
 
