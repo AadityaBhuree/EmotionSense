@@ -51,7 +51,7 @@ def test_transcribe_audio_bytes_empty():
 def test_transcribe_audio_bytes_mocked_success(monkeypatch):
     from unittest.mock import MagicMock
     import io
-    import soundfile as sf
+    import wave
     from src.core.types import VoiceEmotionResult, AcousticFeatures
 
     transcriber = LiveSpeechTranscriber()
@@ -61,10 +61,13 @@ def test_transcribe_audio_bytes_mocked_success(monkeypatch):
     mock_recognizer.recognize_google.return_value = "hello world I am very happy"
     transcriber._recognizer = mock_recognizer
 
-    # Create dummy WAV bytes
+    # Create dummy WAV bytes using built-in wave
     buf = io.BytesIO()
-    dummy_audio = np.zeros(16000, dtype=np.float32)
-    sf.write(buf, dummy_audio, 16000, format="WAV")
+    with wave.open(buf, "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(16000)
+        wf.writeframes(b"\x00\x00" * 16000)
     wav_bytes = buf.getvalue()
 
     voice_res = VoiceEmotionResult(
