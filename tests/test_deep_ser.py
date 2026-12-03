@@ -2,6 +2,8 @@
 
 import numpy as np
 import pytest
+
+pytest.importorskip("librosa")
 from src.audio.deep_ser import DeepSpeechEmotionClassifier
 from src.core.types import AcousticSERResult
 
