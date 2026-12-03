@@ -1,6 +1,9 @@
 """Unit and integration tests for Dyadic Live Studio processing and persistence."""
 
 import numpy as np
+import pytest
+
+pytest.importorskip("cv2")
 from src.ui.video_processor import MultimodalStreamContext
 from src.core.types import (
     MultiFaceResult,
