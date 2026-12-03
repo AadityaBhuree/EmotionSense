@@ -13,7 +13,10 @@ from src.ui.components import (
     render_affect_summary_badge,
     render_state_indicators,
 )
-from src.ui.video_processor import MultimodalVideoProcessor
+try:
+    from src.ui.video_processor import MultimodalVideoProcessor
+except ImportError:
+    MultimodalVideoProcessor = None
 
 from src.ui.biometric_charts import (
     render_bvp_waveform_chart,
