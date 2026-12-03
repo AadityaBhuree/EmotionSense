@@ -53,15 +53,36 @@ class AcousticDiarizer:
     def diarize_file(self, file_source: Union[str, Path, bytes, io.BytesIO]) -> DiarizationResult:
         """Loads an audio file and performs speaker diarization."""
         try:
-            import soundfile as sf
-            if isinstance(file_source, (str, Path)):
-                audio_data, sr = sf.read(str(file_source))
-            elif isinstance(file_source, bytes):
-                audio_data, sr = sf.read(io.BytesIO(file_source))
-            elif hasattr(file_source, "read"):
-                audio_data, sr = sf.read(file_source)
-            else:
-                return DiarizationResult()
+            try:
+                import soundfile as sf
+                if isinstance(file_source, (str, Path)):
+                    audio_data, sr = sf.read(str(file_source))
+                elif isinstance(file_source, bytes):
+                    audio_data, sr = sf.read(io.BytesIO(file_source))
+                elif hasattr(file_source, "read"):
+                    audio_data, sr = sf.read(file_source)
+                else:
+                    return DiarizationResult()
+            except (ImportError, Exception):
+                import wave
+                if isinstance(file_source, (str, Path)):
+                    f = open(str(file_source), "rb")
+                elif isinstance(file_source, bytes):
+                    f = io.BytesIO(file_source)
+                elif hasattr(file_source, "read"):
+                    f = file_source
+                else:
+                    return DiarizationResult()
+                with wave.open(f, "rb") as wf:
+                    sr = wf.getframerate()
+                    frames = wf.readframes(wf.getnframes())
+                    sampwidth = wf.getsampwidth()
+                    if sampwidth == 2:
+                        audio_data = np.frombuffer(frames, dtype=np.int16).astype(np.float32) / 32768.0
+                    else:
+                        audio_data = np.frombuffer(frames, dtype=np.uint8).astype(np.float32) / 255.0
+                    if wf.getnchannels() > 1:
+                        audio_data = audio_data.reshape(-1, wf.getnchannels()).mean(axis=1)
 
             if audio_data.ndim > 1:
                 audio_data = audio_data.mean(axis=1)
