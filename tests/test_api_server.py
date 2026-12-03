@@ -370,14 +370,19 @@ def test_api_audio_diarize_endpoint(client):
     import base64
     import io
     import numpy as np
-    import soundfile as sf
+    import wave
 
     sr = 16000
     t = np.linspace(0, 1.2, int(sr * 1.2), endpoint=False)
     tone = (0.5 * np.sin(2 * np.pi * 200 * t)).astype(np.float32)
 
     buf = io.BytesIO()
-    sf.write(buf, tone, sr, format="WAV")
+    with wave.open(buf, "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(sr)
+        pcm = (tone * 32767).astype(np.int16).tobytes()
+        wf.writeframes(pcm)
     b64_audio = base64.b64encode(buf.getvalue()).decode("utf-8")
 
     payload = {
