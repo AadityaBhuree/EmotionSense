@@ -2,7 +2,9 @@
 
 import io
 import numpy as np
-import av
+import pytest
+
+av = pytest.importorskip("av")
 
 from src.utils.demuxer import AudiovisualDemuxer, DemuxResult
 from src.audio.prosody import AcousticProsodyExtractor
