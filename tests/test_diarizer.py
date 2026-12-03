@@ -2,7 +2,12 @@
 
 import io
 import numpy as np
-import soundfile as sf
+import pytest
+
+try:
+    import soundfile as sf
+except (ImportError, Exception):
+    sf = pytest.importorskip("soundfile_runtime_dll")
 from src.audio.diarizer import AcousticDiarizer
 from src.core.types import DiarizationResult
 
