@@ -129,7 +129,10 @@ class EdgeBenchmarkSuite:
 
     def evaluate_rppg_pipeline(self, iterations: int = 30, window_frames: int = 180) -> dict:
         """Benchmarks the zero-cloud optical rPPG pipeline latency, throughput, and memory footprint."""
-        from scipy.signal import find_peaks
+        try:
+            from scipy.signal import find_peaks
+        except (ImportError, Exception):
+            from src.analytics.biometrics import find_peaks
         from src.analytics.biometrics import BiometricEngine
 
         engine = BiometricEngine(fps=30.0, buffer_window_sec=float(window_frames) / 30.0)
