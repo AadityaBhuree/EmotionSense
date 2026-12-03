@@ -1,7 +1,9 @@
 """Unit and integration tests for real-time WebRTC audio and video stream processors."""
 
 import numpy as np
-import av
+import pytest
+
+av = pytest.importorskip("av")
 import threading
 import time
 
